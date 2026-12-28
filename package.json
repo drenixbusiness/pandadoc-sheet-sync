@@ -1,0 +1,11 @@
+{
+  "name": "pandadoc-sheets",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20.12" },
+  "scripts": {
+    "sync": "node sync.js",
+    "watch": "node sync.js --watch"
+  }
+}
