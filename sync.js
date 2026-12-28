@@ -183,7 +183,9 @@ export class Spreadsheet {
     if (res.status === 403) {
       throw new Error(`Google ruxsat bermadi: ${reason}\nJadvalni ${this.account.client_email} ga Editor qilib ulashing va Google Sheets API yoqilganini tekshiring.`);
     }
-    if (res.status === 404) throw new Error("Jadval topilmadi. .env dagi SPREADSHEET_ID ni tekshiring.");
+    if (res.status === 404) {
+      throw new Error(`Jadval topilmadi (ID: ${this.id}, ${this.id.length} ta belgi; odatda 44 ta bo'ladi).\n.env dagi SPREADSHEET_ID ga jadval havolasini brauzerdan to'liq ko'chirib qo'ying.`);
+    }
     throw new Error(`Google Sheets xatosi: ${reason}`);
   }
 
@@ -552,21 +554,50 @@ async function writeHistory(table, loaded, timeZone) {
 
 /* ------------------------------- Start ------------------------------- */
 
-function loadConfig() {
+/** The service account from .env, or from the JSON key file when .env has none. */
+function loadAccount(problems) {
+  const {
+    GOOGLE_SERVICE_ACCOUNT_EMAIL: email,
+    GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY: privateKey,
+    GOOGLE_KEY_FILE,
+  } = process.env;
+  let account = null;
+  let source = '.env dagi GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY';
+  if (email || privateKey) {
+    if (!email) problems.push('.env faylida GOOGLE_SERVICE_ACCOUNT_EMAIL yo\'q.');
+    if (!privateKey) problems.push('.env faylida GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY yo\'q.');
+    if (!email || !privateKey) return null;
+    // Without double quotes in .env the line breaks stay as the two characters "\n".
+    account = { client_email: email.trim(), private_key: privateKey.replace(/\\r/g, '').replace(/\\n/g, '\n').trim() };
+  } else {
+    const keyFile = path.resolve(ROOT, GOOGLE_KEY_FILE || 'google-key.json');
+    source = keyFile;
+    if (!fs.existsSync(keyFile)) {
+      problems.push(`Google kaliti topilmadi: .env ga GOOGLE_SERVICE_ACCOUNT_EMAIL va GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY ni yozing yoki ${keyFile} faylini qo'ying.`);
+      return null;
+    }
+    try { account = JSON.parse(fs.readFileSync(keyFile, 'utf8')); } catch { /* reported below */ }
+    if (!account?.client_email || !account?.private_key) {
+      problems.push(`${keyFile} service account kaliti emas.`);
+      return null;
+    }
+  }
+  try {
+    crypto.createPrivateKey(account.private_key);
+  } catch {
+    problems.push(`${source} buzilgan yoki to'liq ko'chirilmagan.`);
+  }
+  return account;
+}
+
+export function loadConfig() {
   const envFile = path.join(ROOT, '.env');
   if (fs.existsSync(envFile)) process.loadEnvFile(envFile);
-  const { PANDADOC_API_KEY: key, SPREADSHEET_ID: sheet, GOOGLE_KEY_FILE = 'google-key.json', SYNC_MINUTES = '60' } = process.env;
+  const { PANDADOC_API_KEY: key, SPREADSHEET_ID: sheet, SYNC_MINUTES = '60' } = process.env;
   const problems = [];
   if (!key) problems.push('.env faylida PANDADOC_API_KEY yo\'q.');
   if (!sheet) problems.push('.env faylida SPREADSHEET_ID yo\'q (jadval havolasini to\'liq qo\'ysangiz ham bo\'ladi).');
-  const keyFile = path.resolve(ROOT, GOOGLE_KEY_FILE);
-  let account = null;
-  if (!fs.existsSync(keyFile)) {
-    problems.push(`Google kalit fayli topilmadi: ${keyFile}`);
-  } else {
-    try { account = JSON.parse(fs.readFileSync(keyFile, 'utf8')); } catch { /* reported below */ }
-    if (!account?.client_email || !account?.private_key) problems.push(`${keyFile} service account kaliti emas.`);
-  }
+  const account = loadAccount(problems);
   const minutes = Number(SYNC_MINUTES);
   if (!(minutes >= 1)) problems.push('SYNC_MINUTES 1 yoki undan katta son bo\'lishi kerak.');
   if (problems.length) throw new Error(`${problems.join('\n')}\nQanday sozlash README.md da yozilgan.`);

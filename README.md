@@ -4,13 +4,15 @@ PandaDoc'dagi hujjatlar va ularning tarixini Google Sheets'ga yozib boradigan No
 
 ## Bir martalik sozlash
 
-Skript jadvalga yozishi uchun Google'dan kalit fayl kerak:
+Skript jadvalga yozishi uchun Google service account kaliti kerak:
 
 1. [Google Sheets API](https://console.cloud.google.com/apis/library/sheets.googleapis.com) sahifasida loyiha tanlang (yoki yarating) va **Enable** ni bosing.
 2. [Service Accounts](https://console.cloud.google.com/iam-admin/serviceaccounts) sahifasida **Create service account** ni bosing, istalgan nom bering.
-3. Yaratilgan akkauntni oching: **Keys → Add key → Create new key → JSON**. Yuklangan faylni shu papkaga `google-key.json` nomi bilan qo'ying.
+3. Yaratilgan akkauntni oching: **Keys → Add key → Create new key → JSON**. Keyin ikki yo'ldan birini tanlang:
+   - yuklangan faylni shu papkaga `google-key.json` nomi bilan qo'ying;
+   - yoki fayldagi `client_email` va `private_key` ni `.env` ga `GOOGLE_SERVICE_ACCOUNT_EMAIL` va `GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY` qilib yozing (kalit qo'shtirnoq ichida, `\n` lari bilan). Ikkalasi ham bo'lsa, `.env` dagisi ishlatiladi.
 4. Google Sheet'ni oching, **Share** ni bosing va service account email'ini (`...iam.gserviceaccount.com`) **Editor** qilib qo'shing.
-5. `.env` faylida `SPREADSHEET_ID=` dan keyin jadval havolasini qo'ying.
+5. `.env` faylida `SPREADSHEET_ID=` dan keyin jadval havolasini brauzerdan to'liq ko'chirib qo'ying.
 
 ## Ishga tushirish
 
