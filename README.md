@@ -34,15 +34,19 @@ Birinchi yuklash taxminan 13-15 daqiqa oladi (1192 ta hujjat uchun), chunki Pand
 
 ## Varaqlar
 
-- **Documents**: har bir hujjatga bitta qator. PandaDoc'dan yangi turdagi ma'lumot kelsa, yangi header o'zi qo'shiladi.
-- **History**: har bir hodisaga bitta qator (yaratildi, yuborildi, ko'rildi, imzolandi va hokazo).
+- **Contracts**: har bir hujjatga bitta qator: mijoz, holati, shartnoma, aloqa ma'lumotlari, sanalar.
+- **Applications**: to'ldirilgan owner-operator anketalari (`JOSHUA_INDEPENDENT OWNER CONTRACT` shabloni).
+- **Activity**: hodisalar tarixi (yaratildi, yuborildi, ko'rildi, imzolandi va hokazo).
+
+Yangi qatorlar tepaga tushadi. Ustun qatorlarning kamida 20 foizida to'lgan bo'lsagina ko'rinadi: kam ishlatilsa o'zi yo'qoladi, ko'paysa o'zi qo'shiladi.
+
+**Documents** va **History** yashirin. Ularda PandaDoc bergan hamma ma'lumot turadi va skript toza varaqlarni shulardan yasaydi, shuning uchun ularni o'chirmang. Ko'rish uchun: pastdagi ☰ tugmasi → varaq nomi.
 
 ## Bilib qo'ying
 
-- Header nomini o'zgartirish, ustunni surish, qatorlarni saralash va o'z ustuningizni qo'shish mumkin. Faqat header'dagi izohni (note) o'chirmang: skript ustunni shu izoh orqali taniydi.
-- PandaDoc'da ko'p maydonlarning nomi faqat "Text" yoki "Checkbox". Ular `Text [01b615a5]` ko'rinishida chiqadi. Ma'nosini bilgach, header'ni o'zingiz qayta nomlang.
-- Shablonlar har xil bo'lgani uchun hozirgi ma'lumotda 878 ta ustun chiqadi. Asosiylari (nomi, holati, sanalari, mijoz, summa) eng chapda turadi.
-- `Text1`, `Date1` kabi maydonlar turli shablonlarda turli ma'noda bo'lishi mumkin. `Template Name` ustuniga qarab ajrating.
+- Toza varaqlarda header nomini o'zgartirish, ustunni surish va o'z ustuningizni qo'shish mumkin. Yashirin `ID` ustunini o'chirmang. Skript o'z ustunlaridagi qiymatlarni har safar qayta yozadi.
+- Ustunlar ro'yxati, nomi va kengligi `views.js` boshida. PandaDoc maydonlarni "Text", "Dropdown1" deb ataydi, ularning ma'nosi javoblarga qarab aniqlangan.
+- SSN, bank hisob raqami va routing raqami toza varaqlarga ataylab chiqarilmagan, ular faqat yashirin `Documents` da.
 - O'chirilgan hujjatlar haqida PandaDoc faqat asosiy ma'lumotni beradi (nomi, holati, sanalari).
 - `shared_link` ataylab yozilmaydi, chunki u orqali hujjatni mijoz nomidan ochish mumkin.
 - `.env` va `google-key.json` maxfiy, ular `.gitignore` ga qo'shilgan. Jadvalda mijozlarning shaxsiy ma'lumotlari bo'ladi, uni faqat kerakli odamlarga oching.

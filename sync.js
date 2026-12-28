@@ -7,12 +7,16 @@
  * "Documents" sheet: one row per document. A header is created automatically
  *                    for every piece of information PandaDoc returns.
  * "History" sheet:   one row per event (created, sent, viewed, completed...).
+ *
+ * Both are complete but hard to read, so they are hidden. The sheets for people
+ * are built from them in views.js.
  */
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
+import { buildViews, columnName } from './views.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PANDADOC = 'https://api.pandadoc.com';
@@ -330,12 +334,6 @@ class Table {
   }
 }
 
-function columnName(index) {
-  let name = '';
-  for (let n = index + 1; n > 0; n = Math.floor((n - 1) / 26)) name = String.fromCharCode(65 + ((n - 1) % 26)) + name;
-  return name;
-}
-
 function cell(v) {
   if (v === null || v === undefined) return '';
   if (isDate(v)) return v.serial;
@@ -478,6 +476,8 @@ export async function sync(pandadoc, spreadsheet, log = console.log) {
     labels: {},
     partial: true,
   })));
+
+  await buildViews(spreadsheet, table, history);
 
   log(`Tayyor: ${queue.length} ta hujjat tekshirildi, ${events} ta yangi hodisa yozildi${failed ? `, ${failed} ta xato (Sync Error ustuniga qarang)` : ''}.`);
   return { checked: queue.length, changed, events, failed };
